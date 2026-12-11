@@ -1,0 +1,127 @@
+region,var,ac,se
+South,loss,1587830,31694
+South,gain,949378,22964
+South,loss_ag,537499,19728
+South,loss_dev,570110,17636
+South,loss_range,405918,16472
+South,loss_water,41836,4489
+South,loss_nocode,0,0
+South,loss_other,32468,5310
+South,gain_ag,441322,16511
+South,gain_dev,236750,9199
+South,gain_range,74853,7174
+South,gain_water,22996,3234
+South,gain_nocode,153023,10082
+South,gain_other,20434,3699
+South,net_all,-638452,39633
+South,net_dev,-333359,19888
+South,net_ag,-96177,25846
+South,net_use,-429536,32595
+West,loss,702849,22439
+West,gain,677447,21790
+West,loss_ag,22182,4828
+West,loss_dev,74976,5318
+West,loss_range,557768,20881
+West,loss_water,8741,1453
+West,loss_nocode,0,0
+West,loss_other,39182,4173
+West,gain_ag,15427,3092
+West,gain_dev,51864,4635
+West,gain_range,499005,19835
+West,gain_water,9702,2106
+West,gain_nocode,52245,5006
+West,gain_other,49205,4662
+West,net_all,-25402,31691
+West,net_dev,-23112,7033
+West,net_ag,-6755,5735
+West,net_use,-29867,9053
+North,loss,403717,13423
+North,gain,468864,15660
+North,loss_ag,162341,9388
+North,loss_dev,169255,7725
+North,loss_range,11058,2661
+North,loss_water,16281,2248
+North,loss_nocode,0,0
+North,loss_other,44782,4552
+North,gain_ag,251254,12138
+North,gain_dev,110766,6547
+North,gain_range,19971,3351
+North,gain_water,11765,1794
+North,gain_nocode,0,0
+North,gain_other,75107,6625
+North,net_all,65147,20810
+North,net_dev,-58489,10125
+North,net_ag,88914,15420
+North,net_use,30425,18466
+New England,loss,51415,4715
+New England,gain,30935,3769
+New England,loss_ag,4713,1427
+New England,loss_dev,36372,3858
+New England,loss_range,569,569
+New England,loss_water,2192,1126
+New England,loss_nocode,0,0
+New England,loss_other,7569,1982
+New England,gain_ag,10737,2268
+New England,gain_dev,16312,2687
+New England,gain_range,0,0
+New England,gain_water,569,314
+New England,gain_nocode,0,0
+New England,gain_other,3318,1428
+New England,net_all,-20480,6066
+New England,net_dev,-20060,4688
+New England,net_ag,6023,2692
+New England,net_use,-14037,5407
+Mid Atlantic,loss,92117,6325
+Mid Atlantic,gain,87464,6902
+Mid Atlantic,loss_ag,29764,4209
+Mid Atlantic,loss_dev,53399,4261
+Mid Atlantic,loss_range,243,243
+Mid Atlantic,loss_water,2038,670
+Mid Atlantic,loss_nocode,0,0
+Mid Atlantic,loss_other,6673,1897
+Mid Atlantic,gain_ag,37697,5088
+Mid Atlantic,gain_dev,39702,4064
+Mid Atlantic,gain_range,0,0
+Mid Atlantic,gain_water,1295,518
+Mid Atlantic,gain_nocode,0,0
+Mid Atlantic,gain_other,8770,2362
+Mid Atlantic,net_all,-4653,9459
+Mid Atlantic,net_dev,-13697,5924
+Mid Atlantic,net_ag,7932,6627
+Mid Atlantic,net_use,-5764,8910
+North Central,loss,260185,10860
+North Central,gain,350465,13542
+North Central,loss_ag,127863,8269
+North Central,loss_dev,79485,5161
+North Central,loss_range,10246,2588
+North Central,loss_water,12051,1827
+North Central,loss_nocode,0,0
+North Central,loss_other,30540,3631
+North Central,gain_ag,202821,10784
+North Central,gain_dev,54752,4374
+North Central,gain_range,19971,3351
+North Central,gain_water,9901,1689
+North Central,gain_nocode,0,0
+North Central,gain_other,63019,6023
+North Central,net_all,90280,17515
+North Central,net_dev,-24733,6742
+North Central,net_ag,74958,13661
+North Central,net_use,50226,15244
+CONUS,loss,2694396,41088
+CONUS,gain,2095689,35319
+CONUS,loss_ag,722021,22375
+CONUS,loss_dev,814341,19975
+CONUS,loss_range,974744,26729
+CONUS,loss_water,66859,5227
+CONUS,loss_nocode,0,0
+CONUS,loss_other,116432,8144
+CONUS,gain_ag,708003,20725
+CONUS,gain_dev,399381,12205
+CONUS,gain_range,593829,21357
+CONUS,gain_water,44462,4256
+CONUS,gain_nocode,205268,11257
+CONUS,gain_other,144746,8906
+CONUS,net_all,-598707,54847
+CONUS,net_dev,-414960,23399
+CONUS,net_ag,-14018,30638
+CONUS,net_use,-428978,38540

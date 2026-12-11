@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where forest is losing and gaining ground</title>
+<meta name="description" content="Interactive map of net forest change in the lower 48 states from US Forest Service FIA data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font-sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-head:"Libre Franklin","Source Sans 3",system-ui,sans-serif;--accent:#134a31;--accent-tint:#e6efe9;
+--gap-xs:.35rem;--gap-sm:.6rem;--gap-md:1rem;--gap-lg:1.6rem;--radius:8px;--loss:#8C510A;--gain:#01665E;
+--fg:#14201a;--fg-muted:#4a5750;--bg:#f7f8f6;--panel:#fff;--line:#d3dcd6;--gray:#cfcfcf}
+@media (prefers-color-scheme: dark){:root{--fg:#ececea;--fg-muted:#b4b8b5;--bg:#121513;--panel:#1a1e1b;--line:#2c332f;--accent:#8fd3ae;--accent-tint:#1f2b25;--loss:#d9a05b;--gain:#5ab4ac;--gray:#4a4a48}}
+html,body{margin:0;background:var(--bg);color:var(--fg)}body{padding:1.5rem 16px 2.5rem;font-size:17px;line-height:1.5}
+.fc{font-family:var(--font-sans);max-width:72rem;margin-inline:auto}
+.fc .top{display:flex;gap:var(--gap-md);align-items:center;margin-bottom:var(--gap-md)}.fc .top img{height:44px;width:auto}
+.fc h1{font-family:var(--font-head);font-weight:800;letter-spacing:-.015em;line-height:1.1;font-size:2.3rem;margin:0 0 var(--gap-sm)}
+.fc .eyebrow{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0}
+.fc .lede{font-size:1.12rem;margin:0 0 var(--gap-sm);max-width:52rem}.fc .sub{color:var(--fg-muted);margin:0 0 var(--gap-lg);max-width:52rem}
+.fc .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem;min-width:0;margin-bottom:var(--gap-md)}
+.fc .card h2{font-family:var(--font-head);font-size:1.2rem;font-weight:700;letter-spacing:-.01em;line-height:1.25;margin:0 0 var(--gap-xs)}
+.fc .note{color:var(--fg-muted);font-size:.9rem;margin:0 0 var(--gap-sm);max-width:46rem}.fc .note b{color:var(--fg)}
+.fc .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--gap-md);margin:0 0 var(--gap-md)}
+.fc .kpi{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:1.1rem}
+.fc .kpi .lab{font-weight:700;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase}
+.fc .kpi .val{font-family:var(--font-head);font-weight:800;font-size:2.3rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.fc .kpi p{margin:.15rem 0;font-size:.95rem}.fc .kpi .m{color:var(--fg-muted)}
+.fc .pick{display:flex;gap:var(--gap-sm);align-items:center;flex-wrap:wrap;margin-bottom:var(--gap-sm)}
+.fc button.t{font:inherit;font-weight:600;padding:.4rem .75rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}
+.fc button.t[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.fc select{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--fg)}
+.fc svg{display:block;width:100%;height:auto}.fc .hx{stroke:none;cursor:pointer}.fc .st{fill:none;stroke:#6f6f6f;stroke-width:1.2}.fc .bd{stroke:var(--fg);stroke-width:10;stroke-linecap:round}
+.fc .sig{fill:none;stroke:#000;stroke-width:6;pointer-events:none}@media (prefers-color-scheme: dark){.fc .sig{stroke:#fff}}
+.fc .sel{fill:none;stroke:#e6007e;stroke-width:9;pointer-events:none}
+.fc .info{background:var(--accent-tint);border-radius:var(--radius);padding:.7rem .9rem;margin-top:var(--gap-sm);min-height:3.2rem}
+.fc .legend{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.9rem;color:var(--fg-muted);margin-top:var(--gap-sm)}
+.fc .ramp{width:11rem;height:.8rem;border-radius:4px;background:linear-gradient(90deg,#8C510A,#f5f5f5,#01665E)}
+.fc .sw{display:inline-block;width:.9rem;height:.9rem;border-radius:3px;vertical-align:-2px;margin-right:.25rem}
+.fc .bars{display:grid;grid-template-columns:minmax(6.5rem,9rem) 1fr;gap:.45rem .7rem;align-items:center;margin-top:var(--gap-sm)}
+.fc .bar{height:.85rem;border-radius:3px;min-width:1px}.fc .bl{font-size:.85rem;color:var(--fg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc .br{display:flex;gap:.4rem;align-items:center;margin:.12rem 0}
+.fc .big{font-family:var(--font-head);font-weight:700;font-size:1.25rem;margin:.4rem 0}
+.fc ul{margin:.3rem 0 0;padding-left:1.2rem}.fc li{margin:.3rem 0;max-width:52rem}.fc a{color:var(--accent)}
+.fc .foot{color:var(--fg-muted);font-size:.9rem;margin-top:1.25rem}.fc .foot a{color:inherit}
+.fc .banner{border-left:4px solid #d95f1e;padding:.4rem .8rem;margin:0 0 var(--gap-md);background:var(--panel);font-size:.95rem}
+</style></head>
+<body><div class="fc">
+<div class="top"><img src="crsf-logo.png" alt="Center for Research on Sustainable Forests, University of Maine"><p class="eyebrow">US forest change &middot; lower 48 states</p></div>
+<h1>Where forest is losing and gaining ground</h1>
+<p class="lede">A logging truck is not the thing to watch. What matters is what happens to the land next. Each year the lower 48 states lose about <b id="natnet"></b> more acres of forest than they gain, and the South has the largest net loss.</p>
+<p class="sub">This page shows where land is leaving forest for development and farming faster than it returns, using repeat visits to US Forest Service FIA plots. Net means losses minus gains.</p>
+<p class="banner"><b>Draft.</b> These estimates have not yet been peer reviewed and may change.</p>
+
+<div class="kpis" id="kpis"></div>
+<p class="note">Net change in forest area from trades with development and farming. * Too small to tell apart from no change.</p>
+
+<section class="card" aria-labelledby="map-h"><h2 id="map-h">The map</h2>
+<p class="note">Brown areas lost more forest than they got back. Blue-green areas got back more. Each hexagon is 100 km (62 miles) across. Tap or hover over one for its numbers.</p>
+<div class="pick" role="group" aria-label="What to count"><span class="note" style="margin:0">Count:</span>
+<button class="t" data-m="use" aria-pressed="true">Development and farming</button><button class="t" data-m="dev" aria-pressed="false">Development only</button><button class="t" data-m="ag" aria-pressed="false">Farming only</button><button class="t" data-m="all" aria-pressed="false">All changes</button></div>
+<svg id="map" role="img" aria-label="Hexagon map of net forest change"></svg>
+<div class="legend"><span>Net loss</span><span class="ramp"></span><span>Net gain</span><span>(0.4% of land a year or more at each end)</span>
+<span><span class="sw" style="background:var(--gray)"></span>Too few plots or under 5% forest</span><span><span class="sw" style="border:2px solid var(--fg);box-sizing:border-box"></span>Change unlikely to be chance alone</span></div>
+<div class="info" id="info" aria-live="polite">Tap or hover over a hexagon.</div>
+<p class="note" id="mapnote" style="margin-top:.6rem"></p>
+</section>
+
+<section class="card" aria-labelledby="st-h"><h2 id="st-h">Look up a state</h2>
+<div class="pick"><label for="stsel" class="note" style="margin:0">State:</label><select id="stsel"></select></div>
+<p class="big" id="sthead"></p><p class="note" id="stnote"></p>
+<p class="note"><span class="sw" style="background:var(--loss)"></span>Forest lost to this use &nbsp; <span class="sw" style="background:var(--gain)"></span>Forest gained from this use &nbsp; (acres a year)</p>
+<div class="bars" id="bars"></div>
+</section>
+
+<section class="card" aria-labelledby="mean-h"><h2 id="mean-h">What this does and does not show</h2>
+<ul>
+<li><b>Logging and fire do not count as loss here.</b> Cut or burned land still counts as forest if it is expected to grow back and stay in forest use. Slow recovery after fire does not show up in these numbers.</li>
+<li><b>An acre gained takes decades to replace a mature forest.</b> New forest on an old field is counted the same as forest that was cleared.</li>
+<li><b>Rangeland is left out of the first three views.</b> It takes more than a third of the land leaving forest, most of it in Texas and the West. Choose "All changes" to include it.</li>
+<li><b>Texas accounts for about half of the national net loss.</b> Much of that is open mesquite and juniper country recorded as becoming rangeland. The plots cannot say how much is lost trees and how much is borderline land recorded differently between visits.</li>
+<li><b>Some new forest has no record of what the land was before.</b> This happens in Texas and seven Western states, about <span id="nocode"></span> acres a year. It is left out of the development and farming views, so losses there may be overstated. If all of it had been developed land or farmland, the South's net loss to those uses would be about <span id="southalt"></span> acres a year, and the West would show <span id="westalt"></span>.</li>
+<li><b>Solar and wind farms are not separated out.</b> They take forest when land is cleared for them, but this analysis cannot tell them apart from other land uses.</li>
+<li><b>One hexagon is not a forecast for one property.</b> With this many hexagons, a few outlined ones will be flukes, so read the regional pattern.</li>
+</ul></section>
+
+<section class="card" aria-labelledby="meth-h"><h2 id="meth-h">Methods and downloads</h2>
+<p class="note">Estimates use repeat visits to US Forest Service FIA plots, with a median of about seven years between visits. Measurement years differ by state: the typical pair of visits spans 2009 to 2018 in the West and about 2016 to 2022 in the North and South. Wyoming is estimated from its 2021 to 2023 inventory years, and Texas from the latest statewide evaluation, which ends in 2023. Farming includes cropland, pasture, and other agricultural uses. Development includes homes, businesses, roads, power lines, mining, and developed recreation land. State and region totals use the inventory's sampling design. Hexagons are weighted by each plot's sampling area, with approximate 95% intervals. Hexagons are gray where less than 5% of the land is forest or fewer than 30 plots were measured. Only summaries by hexagon, state, and region are shown. No plot locations are shown or included.</p>
+<p class="note">Downloads: <a href="dash_hex100.csv">hexagon table</a>, <a href="dash_state.csv">state table</a>, <a href="dash_region.csv">region table</a>. Code: <a href="https://github.com/holoros/forest-netchange" target="_blank" rel="noopener">github.com/holoros/forest-netchange</a>.</p>
+</section>
+
+<section class="card" aria-labelledby="disc-h"><h2 id="disc-h">Disclosure</h2>
+<p class="note"><b>Peer review.</b> The analysis behind this page has not yet been peer reviewed, and its results may change in review.</p>
+<p class="note"><b>Use of AI.</b> Claude, an AI assistant from Anthropic, helped write the analysis code, build this page, and edit its text. The authors directed the analyses, reviewed the results and text, and are responsible for the content.</p>
+<p class="note"><b>Data.</b> The estimates use public US Forest Service FIA data.</p>
+<p class="note"><b>Funding.</b> This work was supported by the USDA National Institute of Food and Agriculture (PERSEUS, award 2023-68012-38992) and the National Science Foundation (Maine-FOREST, award OIA-2416915). Anthropic&rsquo;s AI for Science program supported the AI assistance used in the work.</p>
+</section>
+
+<p class="foot">By Aaron Weiskittel, Adam Daigneault, and Christopher Woodall. Related: <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-left-crowding-the-woods-might-295233" target="_blank" rel="noopener">our article on crowded forests in The Conversation</a>, the <a href="https://holoros.github.io/crowded-forests-dashboard/" target="_blank" rel="noopener">crowded forests dashboard</a>, and the <a href="https://maineforestdashboard.com" target="_blank" rel="noopener">Maine Forest Dashboard</a>. Updated December 11, 2026.</p>
+</div>
+<script>
+const D=/*DATA*/;
+const NAMES={AL:"Alabama",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+// round to 2 significant figures (3 at 100,000 and above), as on the article map
+function rnd(v){const a=Math.abs(v); if(a===0) return 0; const sig=a>=1e5?3:2; const p=Math.pow(10,Math.floor(Math.log10(a))-sig+1); return Math.round(a/p)*p;}
+const num=v=>rnd(v).toLocaleString("en-US");
+const num2=v=>{const a=Math.abs(v); if(a===0) return "0"; const p=Math.pow(10,Math.floor(Math.log10(a))-1); return (Math.round(a/p)*p).toLocaleString("en-US");};
+const signed=v=>(v>0?"+":v<0?"−":"")+num(v);
+const clear=(v,se)=>Math.abs(v)>1.96*se;
+function phrase(v,se,what){ if(!clear(v,se)) return "a change too small to tell apart from no change ("+signed(v)+" acres a year, give or take "+num(1.96*se)+")";
+  return (v<0?"a net loss":"a net gain")+" of about "+num(v)+" acres"+(what||"")+" a year, give or take "+num(1.96*se);}
+// headline and notes
+const R=D.region, C=R.CONUS;
+$("natnet").textContent=num2(C.net_all[0]);
+$("nocode").textContent=num(C.gain_nocode[0]);
+$("southalt").textContent=num2(R.South.net_use[0]+R.South.gain_nocode[0]);
+(function(){const w=R.West.net_use[0]+R.West.gain_nocode[0]; $("westalt").textContent=(w>0?"a gain of about ":"a loss of about ")+num2(w);})();
+// region cards
+["North","South","West"].forEach(k=>{const r=R[k], v=r.net_use[0], se=r.net_use[1], alt=v+r.gain_nocode[0];
+  const col=!clear(v,se)?"var(--fg)":v<0?"var(--loss)":"var(--gain)";
+  const d=document.createElement("div"); d.className="kpi";
+  d.innerHTML='<div class="lab">'+k+'</div><div class="val" style="color:'+col+'">'+signed(v)+'</div><p>acres a year, development and farming</p>'+
+   '<p class="m">'+(clear(v,se)?"Give or take "+num(1.96*se):"Too small to tell apart from no change")+'</p>'+
+   (r.gain_nocode[0]>0?'<p class="m">'+(alt>0?'+':'\u2212')+num2(alt)+' if unrecorded new forest is counted</p>':'<p class="m">No unrecorded new forest</p>')+
+   '<p>Development '+signed(r.net_dev[0])+' &middot; Farming '+signed(r.net_ag[0])+(clear(r.net_ag[0],r.net_ag[1])?"":"*")+'</p><p class="m">All changes '+signed(r.net_all[0])+(clear(r.net_all[0],r.net_all[1])?"":"*")+'</p>';
+  $("kpis").appendChild(d);});
+// map
+const H=D.hex, S=100/Math.sqrt(3), IDX={use:5,dev:7,ag:9,all:11};
+const LAB={use:"development and farming",dev:"development",ag:"farming",all:"all changes"};
+let xs=[],ys=[]; H.forEach(h=>{xs.push(h[0]);ys.push(h[1]);}); D.outline.forEach(o=>{for(let i=0;i<o[1].length;i+=2){xs.push(o[1][i]);ys.push(o[1][i+1]);}});
+const x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
+const svg=$("map"); svg.setAttribute("viewBox","0 0 "+(x1-x0)+" "+(y1-y0));
+const X=x=>x-x0, Y=y=>y1-y;
+function hexPts(cx,cy){let p=[];for(let k=0;k<6;k++){const a=(30+60*k)*Math.PI/180;p.push((X(cx+S*Math.cos(a))).toFixed(1)+","+(Y(cy+S*Math.sin(a))).toFixed(1));}return p.join(" ");}
+function mix(a,b,t){return "rgb("+[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t)).join(",")+")";}
+function color(v){const t=Math.max(-1,Math.min(1,v/0.4)), mid=[245,245,245]; return t<0?mix(mid,[140,81,10],-t):mix(mid,[1,102,94],t);}
+const gH=document.createElementNS(NS,"g"), gS=document.createElementNS(NS,"g"), gSig=document.createElementNS(NS,"g"), gB=document.createElementNS(NS,"g");
+const polys=H.map((h,i)=>{const p=document.createElementNS(NS,"polygon"); p.setAttribute("points",hexPts(h[0],h[1])); p.setAttribute("class","hx"); p.dataset.i=i; gH.appendChild(p); return p;});
+D.outline.forEach(o=>{const p=document.createElementNS(NS,"polygon"); let s=[]; for(let i=0;i<o[1].length;i+=2) s.push(X(o[1][i])+","+Y(o[1][i+1])); p.setAttribute("points",s.join(" ")); p.setAttribute("class","st"); gS.appendChild(p);});
+D.borders.forEach(b=>{const l=document.createElementNS(NS,"line"); l.setAttribute("x1",X(b[0]));l.setAttribute("y1",Y(b[1]));l.setAttribute("x2",X(b[2]));l.setAttribute("y2",Y(b[3])); l.setAttribute("class","bd"); gB.appendChild(l);});
+const selP=document.createElementNS(NS,"polygon"); selP.setAttribute("class","sel"); selP.style.display="none";
+[gH,gS,gSig,gB,selP].forEach(g=>svg.appendChild(g));
+[["NORTH",0.70,0.07],["SOUTH",0.83,0.80],["WEST",0.03,0.62]].forEach(t=>{const e=document.createElementNS(NS,"text"); e.textContent=t[0]; e.setAttribute("x",(x1-x0)*t[1]); e.setAttribute("y",(y1-y0)*t[2]); e.setAttribute("font-size",95); e.setAttribute("font-weight",800); e.setAttribute("fill","currentColor"); e.setAttribute("font-family","Libre Franklin, sans-serif"); svg.appendChild(e);});
+let M="use", picked=null;
+const usable=h=>h[2]>=30&&h[3]>=5;  // forest percent is stored to one decimal
+function draw(){ gSig.innerHTML=""; let nsig=0,nuse=0; const k=IDX[M];
+  H.forEach((h,i)=>{ if(!usable(h)){polys[i].setAttribute("fill","var(--gray)");return;} nuse++; polys[i].setAttribute("fill",color(h[k]));
+    if(h[k+1]>0&&clear(h[k],h[k+1])){nsig++; const p=document.createElementNS(NS,"polygon"); p.setAttribute("points",hexPts(h[0],h[1])); p.setAttribute("class","sig"); gSig.appendChild(p);} });
+  $("mapnote").textContent=nsig+" of "+nuse+" hexagons with enough plots are outlined. About "+Math.round(nuse*0.05)+" would be expected by chance alone.";
+  if(picked!==null) show(picked); }
+function show(i){ picked=i; const h=H[i], k=IDX[M]; selP.setAttribute("points",hexPts(h[0],h[1])); selP.style.display="";
+  if(!usable(h)){ $("info").innerHTML="<b>Not shown.</b> "+(h[2]<30?"Only "+h[2]+" plots were measured here.":"Less than 5% of the land here is forest.")+" That is too little to estimate change."; return; }
+  const ac=h[k]/100*h[4]*1000, se=h[k+1]/100*h[4]*1000;
+  $("info").innerHTML="<b>This hexagon, "+LAB[M]+":</b> "+phrase(ac,se)+". That is "+(h[k]>0?"+":h[k]<0?"−":"")+Math.abs(h[k]).toFixed(2)+"% of its land a year. Based on "+h[2].toLocaleString("en-US")+" plots. About "+Math.round(h[3])+"% of the land is forest."; }
+gH.addEventListener("mouseover",e=>{if(e.target.dataset.i!==undefined) show(+e.target.dataset.i);});
+gH.addEventListener("click",e=>{if(e.target.dataset.i!==undefined) show(+e.target.dataset.i);});
+document.querySelectorAll("button.t").forEach(b=>b.addEventListener("click",()=>{M=b.dataset.m; document.querySelectorAll("button.t").forEach(o=>o.setAttribute("aria-pressed",o===b)); draw();}));
+draw();
+// state lookup
+const sel=$("stsel"); Object.keys(D.state).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).forEach(a=>{const o=document.createElement("option"); o.value=a; o.textContent=NAMES[a]; sel.appendChild(o);});
+const CATS=[["Farming",["ag"]],["Development",["dev"]],["Rangeland",["range"]],["Water",["water"]],["Other or not recorded",["other","nocode"]]];
+function state(a){ const s=D.state[a]; $("sthead").textContent=NAMES[a]+": "+phrase(s.net_all[0],s.net_all[1]," of forest")+".";
+  $("stnote").textContent="Counting all changes. Development and farming alone: "+signed(s.net_use[0])+" acres a year"+(clear(s.net_use[0],s.net_use[1])?"":" (too small to tell apart from no change)")+". Based on "+s.plots.toLocaleString("en-US")+" plots, with the latest inventory ending in "+s.end+". Region: "+s.region+".";
+  const rows=CATS.map(c=>[c[0],c[1].reduce((t,k)=>t+s["loss_"+k][0],0),c[1].reduce((t,k)=>t+s["gain_"+k][0],0)]); const mx=Math.max(1,...rows.map(r=>Math.max(r[1],r[2])));
+  $("bars").innerHTML=rows.map(r=>'<div>'+r[0]+'</div><div><div class="br"><div class="bar" style="background:var(--loss);width:'+(70*r[1]/mx)+'%"></div><span class="bl">'+num(r[1])+' lost</span></div><div class="br"><div class="bar" style="background:var(--gain);width:'+(70*r[2]/mx)+'%"></div><span class="bl">'+num(r[2])+' gained</span></div></div>').join(""); }
+sel.addEventListener("change",()=>state(sel.value)); sel.value="ME"; state("ME");
+</script></body></html>

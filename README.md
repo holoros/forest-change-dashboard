@@ -9,6 +9,7 @@ Status: draft. The estimates have not been peer reviewed.
 | File | What it is |
 |---|---|
 | index.html | The whole page, with its data embedded. No build step and no server. |
+| places.txt | ZIP codes and town names for the place search, loaded only when used. See PLACES_LICENSE.txt. |
 | dash_hex100.csv | 100 km hexagon summaries: plots, percent forest, land area, and net change (percent of land a year) with standard errors for four views. |
 | dash_state.csv | State totals in acres a year, with standard errors, by land use. |
 | dash_region.csv | Region and national totals in acres a year, with standard errors. |

@@ -1,10 +1,12 @@
 # Build the dashboard data file from aggregated tables only (no plot records, no coordinates of plots)
 import csv, json, collections
 R=lambda p: list(csv.DictReader(open(p)))
-hx=[]
-for r in R('dash_hex100.csv'):
-    f=lambda k,d=4: round(float(r[k]),d)
-    hx.append([round(float(r['cx'])/1000),round(float(r['cy'])/1000),int(r['n']),round(float(r['forest']),1),round(float(r['acres'])/1000)]+[v for k in ('use','dev','ag','all') for v in (f(k+'_net'),f(k+'_se'))])
+sets={}
+for km in (75,100,150):
+  hx=sets[km]=[]
+  for r in R(f'dash_hex{km}.csv'):
+    f=lambda k,d=4 if km==100 else 7: round(float(r[k]),d)
+    hx.append([round(float(r['cx'])/1000),round(float(r['cy'])/1000),int(r['n']),min(round(float(r['forest']),1), 4.9 if float(r['forest'])<5 else 100),round(float(r['acres'])/1000)]+[v for k in ('use','dev','ag','all') for v in (f(k+'_net'),f(k+'_se'))])
 st=collections.defaultdict(dict)
 for r in R('dash_state.csv'):
     st[r['state']][r['var']]=[int(r['ac']),int(r['se'])]; st[r['state']]['plots']=int(r['plots']); st[r['state']]['end']=int(r['end'])
@@ -35,7 +37,8 @@ for g,p in groups.items():
         if abs(q[0]-keep[-1][0])+abs(q[1]-keep[-1][1])>=6: keep.append(q)
     if len(keep)>=3: out.append([p[0][2],[c for q in keep for c in q]])
 for a in st: st[a]['region']=reg(a)
-d={'hex':hx,'hexcols':['x_km','y_km','plots','forest_pct','land_kac','use_net','use_se','dev_net','dev_se','ag_net','ag_se','all_net','all_se'],'state':st,'region':rg,'outline':out,'borders':borders}
+hx=sets[100]
+d={'hexalt':{'75':sets[75],'150':sets[150]},'hex':hx,'hexcols':['x_km','y_km','plots','forest_pct','land_kac','use_net','use_se','dev_net','dev_se','ag_net','ag_se','all_net','all_se'],'state':st,'region':rg,'outline':out,'borders':borders}
 json.dump(d,open('dash_data.json','w'),separators=(',',':'))
 import os; print(os.path.getsize('dash_data.json'),len(hx),len(out),len(borders))
 tx=st['TX']['net_all'][0]; print('TX net_all',tx,'share of CONUS',tx/rg['CONUS']['net_all'][0])

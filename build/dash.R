@@ -70,21 +70,23 @@ st <- s[, est(.SD), by=state]; st <- merge(st, x[, .(plots=.N, end=end[1]), stat
 fwrite(st, "dash_state.csv")
 rg <- rbind(s[, est(.SD), by=.(region=north3)], s[region %in% c("New England","Mid Atlantic","North Central"), est(.SD), by=region], cbind(region="CONUS", est(s)))
 fwrite(rg, "dash_region.csv")
-# hexagons, 100 km, public plot locations, weighted ratio with linearized SE (as stats6.R)
+# hexagons, 75, 100 and 150 km, public plot locations, weighted ratio with linearized SE (as stats6.R)
 src <- readLines("../netchange_viz_20261205/stats6.R"); i <- grep("^alb <- function", src); j <- grep("^x <- x\\[!is.na\\(LAT\\)", src); eval(parse(text=src[i:(j-1)]))
 x <- x[!is.na(LAT) & !is.na(LON)]; xy <- alb(x$LON,x$LAT); x[, `:=`(X=xy$X, Y=xy$Y)]
 fs <- rbindlist(lapply(unique(x$state), function(st) { co <- rd(st,"COND",c("PLT_CN","COND_STATUS_CD","CONDPROP_UNADJ")); co[, .(f=sum(CONDPROP_UNADJ[COND_STATUS_CD==1],na.rm=TRUE)), PLT_CN] }))
 x <- merge(x, fs, by="PLT_CN", all.x=TRUE); x[, a := wt*ADJ_FACTOR_SUBP]; x <- x[is.finite(a) & a>0]
 set.seed(1); x <- x[sample(.N)]   # row-order safety: results must not depend on order
-h <- hexbin(x$X,x$Y,1e5); x[, `:=`(q=h$q, r=h$r, cx=h$cx, cy=h$cy)]
+for (km in c(75,100,150)) {
+h <- hexbin(x$X,x$Y,km*1000); x[, `:=`(q=h$q, r=h$r, cx=h$cx, cy=h$cy)]
 M <- c(use="net_use", dev="net_dev", ag="net_ag", all="net_all")
 g <- x[, { o <- list(n=.N, forest=100*weighted.mean(f,a,na.rm=TRUE), acres=sum(a))
   for (k in names(M)) { v <- 100*get(M[[k]]); m <- sum(a*v)/sum(a); o[[paste0(k,"_net")]] <- m
     o[[paste0(k,"_se")]] <- sqrt(sum(a^2*(v-m)^2)*.N/max(.N-1,1))/sum(a); o[[paste0(k,"_nz")]] <- sum(v!=0) }
   o }, .(q,r,cx,cy)]
-fwrite(g, "dash_hex100.csv")
-o <- fread("../netchange_viz_20261205/wstat100.csv"); mm <- merge(g, o, by=c("q","r"))
+fwrite(g, sprintf("dash_hex%d.csv",km))
+o <- fread(sprintf("../netchange_viz_20261205/wstat%d.csv",km)); mm <- merge(g, o, by=c("q","r"))
 cat("hex", nrow(g), "old", nrow(o), "matched", nrow(mm), "max abs diff net", max(abs(mm$use_net-mm$net)), "se", max(abs(mm$use_se-mm$se)), "n", max(abs(mm$n.x-mm$n.y)), "\n")
+}
 # state outlines and region borders in the same projection
 suppressMessages(library(ggplot2)); sm <- as.data.table(map_data("state")); a <- alb(sm$long, sm$lat); sm[, `:=`(X=round(a$X), Y=round(a$Y))]
 fwrite(sm[, .(X,Y,group,region)], "dash_states_xy.csv")

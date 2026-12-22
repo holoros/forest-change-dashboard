@@ -53,9 +53,11 @@ html,body{margin:0;background:var(--bg);color:var(--fg)}body{padding:1.5rem 16px
 <p class="note">Net change in forest area from trades with development and farming. * Too small to tell apart from no change.</p>
 
 <section class="card" aria-labelledby="map-h"><h2 id="map-h">The map</h2>
-<p class="note">Brown areas lost more forest than they got back. Blue-green areas got back more. Each hexagon is 100 km (62 miles) across. Tap or hover over one for its numbers, or type a ZIP code or town to find yours.</p>
+<p class="note">Brown areas lost more forest than they got back. Blue-green areas got back more. Each hexagon is <span id="hexsize">100 km (62 miles)</span> across. Tap or hover over one for its numbers, or type a ZIP code or town to find yours.</p>
 <div class="pick" role="group" aria-label="What to count"><span class="note" style="margin:0">Count:</span>
 <button class="t" data-m="use" aria-pressed="true">Development and farming</button><button class="t" data-m="dev" aria-pressed="false">Development only</button><button class="t" data-m="ag" aria-pressed="false">Farming only</button><button class="t" data-m="all" aria-pressed="false">All changes</button></div>
+<div class="pick" role="group" aria-label="Hexagon size"><span class="note" style="margin:0">Hexagon size:</span>
+<button class="t" data-k="75" aria-pressed="false">75 km</button><button class="t" data-k="100" aria-pressed="true">100 km</button><button class="t" data-k="150" aria-pressed="false">150 km</button></div>
 <form class="pick" id="find" autocomplete="off"><label for="q" class="note" style="margin:0">Find a place:</label><input id="q" type="text" inputmode="text" placeholder="ZIP code or town, state" aria-describedby="findmsg"><button class="t" type="submit">Find</button><span class="note" id="findmsg" style="margin:0" aria-live="polite"></span></form>
 <svg id="map" role="img" aria-label="Hexagon map of net forest change"></svg>
 <div class="legend"><span>Net loss</span><span class="ramp"></span><span>Net gain</span><span>(0.4% of land a year or more at each end)</span>
@@ -84,7 +86,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg)}body{padding:1.5rem 16px
 
 <section class="card" aria-labelledby="meth-h"><h2 id="meth-h">Methods and downloads</h2>
 <p class="note">Estimates use repeat visits to US Forest Service FIA plots, with a median of about seven years between visits. Measurement years differ by state: the typical pair of visits spans 2009 to 2018 in the West and about 2016 to 2022 in the North and South. Wyoming is estimated from its 2021 to 2023 inventory years, and Texas from the latest statewide evaluation, which ends in 2023. Farming includes cropland, pasture, and other agricultural uses. Development includes homes, businesses, roads, power lines, mining, and developed recreation land. State and region totals use the inventory's sampling design. Hexagons are weighted by each plot's sampling area, with approximate 95% intervals. Hexagons are gray where less than 5% of the land is forest or fewer than 30 plots were measured. Only summaries by hexagon, state, and region are shown. No plot locations are shown or included.</p>
-<p class="note">Downloads: <a href="dash_hex100.csv">hexagon table</a>, <a href="dash_state.csv">state table</a>, <a href="dash_region.csv">region table</a>. Code: <a href="https://github.com/holoros/forest-netchange" target="_blank" rel="noopener">github.com/holoros/forest-netchange</a>.</p>
+<p class="note">Downloads: hexagon tables (<a href="dash_hex75.csv">75</a>, <a href="dash_hex100.csv">100</a>, <a href="dash_hex150.csv">150 km</a>), <a href="dash_state.csv">state table</a>, <a href="dash_region.csv">region table</a>. Code: <a href="https://github.com/holoros/forest-netchange" target="_blank" rel="noopener">github.com/holoros/forest-netchange</a>.</p>
 </section>
 
 <section class="card" aria-labelledby="disc-h"><h2 id="disc-h">Disclosure</h2>
@@ -124,9 +126,9 @@ $("southalt").textContent=num2(R.South.net_use[0]+R.South.gain_nocode[0]);
    '<p>Development '+signed(r.net_dev[0])+' &middot; Farming '+signed(r.net_ag[0])+(clear(r.net_ag[0],r.net_ag[1])?"":"*")+'</p><p class="m">All changes '+signed(r.net_all[0])+(clear(r.net_all[0],r.net_all[1])?"":"*")+'</p>';
   $("kpis").appendChild(d);});
 // map
-const H=D.hex, S=100/Math.sqrt(3), IDX={use:5,dev:7,ag:9,all:11};
+const SETS={"75":D.hexalt["75"],"100":D.hex,"150":D.hexalt["150"]}; let KM="100", H=SETS[KM], S=100/Math.sqrt(3); const IDX={use:5,dev:7,ag:9,all:11};
 const LAB={use:"development and farming",dev:"development",ag:"farming",all:"all changes"};
-let xs=[],ys=[]; H.forEach(h=>{xs.push(h[0]);ys.push(h[1]);}); D.outline.forEach(o=>{for(let i=0;i<o[1].length;i+=2){xs.push(o[1][i]);ys.push(o[1][i+1]);}});
+let xs=[],ys=[]; Object.values(SETS).forEach(a=>a.forEach(h=>{xs.push(h[0]);ys.push(h[1]);})); D.outline.forEach(o=>{for(let i=0;i<o[1].length;i+=2){xs.push(o[1][i]);ys.push(o[1][i+1]);}});
 const x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
 const svg=$("map"); svg.setAttribute("viewBox","0 0 "+(x1-x0)+" "+(y1-y0));
 const X=x=>x-x0, Y=y=>y1-y;
@@ -134,13 +136,14 @@ function hexPts(cx,cy){let p=[];for(let k=0;k<6;k++){const a=(30+60*k)*Math.PI/1
 function mix(a,b,t){return "rgb("+[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t)).join(",")+")";}
 function color(v){const t=Math.max(-1,Math.min(1,v/0.4)), mid=[245,245,245]; return t<0?mix(mid,[140,81,10],-t):mix(mid,[1,102,94],t);}
 const gH=document.createElementNS(NS,"g"), gS=document.createElementNS(NS,"g"), gSig=document.createElementNS(NS,"g"), gB=document.createElementNS(NS,"g");
-const polys=H.map((h,i)=>{const p=document.createElementNS(NS,"polygon"); p.setAttribute("points",hexPts(h[0],h[1])); p.setAttribute("class","hx"); p.dataset.i=i; gH.appendChild(p); return p;});
+let polys=[]; function build(){ gH.innerHTML=""; polys=H.map((h,i)=>{const p=document.createElementNS(NS,"polygon"); p.setAttribute("points",hexPts(h[0],h[1])); p.setAttribute("class","hx"); p.dataset.i=i; gH.appendChild(p); return p;}); }
+build();
 D.outline.forEach(o=>{const p=document.createElementNS(NS,"polygon"); let s=[]; for(let i=0;i<o[1].length;i+=2) s.push(X(o[1][i])+","+Y(o[1][i+1])); p.setAttribute("points",s.join(" ")); p.setAttribute("class","st"); gS.appendChild(p);});
 D.borders.forEach(b=>{const l=document.createElementNS(NS,"line"); l.setAttribute("x1",X(b[0]));l.setAttribute("y1",Y(b[1]));l.setAttribute("x2",X(b[2]));l.setAttribute("y2",Y(b[3])); l.setAttribute("class","bd"); gB.appendChild(l);});
 const selP=document.createElementNS(NS,"polygon"); selP.setAttribute("class","sel"); selP.style.display="none";
 [gH,gS,gSig,gB,selP].forEach(g=>svg.appendChild(g));
 [["NORTH",0.70,0.07],["SOUTH",0.83,0.80],["WEST",0.03,0.62]].forEach(t=>{const e=document.createElementNS(NS,"text"); e.textContent=t[0]; e.setAttribute("x",(x1-x0)*t[1]); e.setAttribute("y",(y1-y0)*t[2]); e.setAttribute("font-size",95); e.setAttribute("font-weight",800); e.setAttribute("fill","currentColor"); e.setAttribute("font-family","Libre Franklin, sans-serif"); svg.appendChild(e);});
-let M="use", picked=null;
+let M="use", picked=null, at=null;
 const usable=h=>h[2]>=30&&h[3]>=5;  // forest percent is stored to one decimal
 function draw(){ gSig.innerHTML=""; let nsig=0,nuse=0; const k=IDX[M];
   H.forEach((h,i)=>{ if(!usable(h)){polys[i].setAttribute("fill","var(--gray)");return;} nuse++; polys[i].setAttribute("fill",color(h[k]));
@@ -152,8 +155,15 @@ function show(i){ picked=i; const h=H[i], k=IDX[M]; selP.setAttribute("points",h
   const ac=h[k]/100*h[4]*1000, se=h[k+1]/100*h[4]*1000;
   $("info").innerHTML="<b>This hexagon, "+LAB[M]+":</b> "+phrase(ac,se)+". That is "+(h[k]>0?"+":h[k]<0?"−":"")+Math.abs(h[k]).toFixed(2)+"% of its land a year. Based on "+h[2].toLocaleString("en-US")+" plots. About "+Math.round(h[3])+"% of the land is forest."; }
 gH.addEventListener("mouseover",e=>{if(e.target.dataset.i!==undefined) show(+e.target.dataset.i);});
-gH.addEventListener("click",e=>{if(e.target.dataset.i!==undefined) show(+e.target.dataset.i);});
+gH.addEventListener("click",e=>{if(e.target.dataset.i!==undefined) choose(+e.target.dataset.i);});
+function choose(i){ at=[H[i][0],H[i][1]]; show(i); }
 document.querySelectorAll("button.t[data-m]").forEach(b=>b.addEventListener("click",()=>{M=b.dataset.m; document.querySelectorAll("button.t[data-m]").forEach(o=>o.setAttribute("aria-pressed",o===b)); draw();}));
+const MI={"75":47,"100":62,"150":93};
+document.querySelectorAll("button.t[data-k]").forEach(b=>b.addEventListener("click",()=>{ const old=at;
+  KM=b.dataset.k; H=SETS[KM]; S=+KM/Math.sqrt(3); document.querySelectorAll("button.t[data-k]").forEach(o=>o.setAttribute("aria-pressed",o===b));
+  $("hexsize").textContent=KM+" km ("+MI[KM]+" miles)"; build();
+  picked=null; if(old){const i=nearestHex(old[0],old[1]); if(i>=0) picked=i;}
+  if(picked===null){selP.style.display="none"; $("info").textContent="Tap or hover over a hexagon.";} $("findmsg").textContent=""; draw(); }));
 draw();
 // place search: ZIP code or town, looked up in a file loaded only when used. Nothing typed here leaves the browser.
 // Albers equal-area conic on the GRS80 ellipsoid, same parameters as the map (EPSG:5070)
@@ -177,7 +187,7 @@ $("find").addEventListener("submit",async ev=>{ev.preventDefault(); const msg=$(
   if(!hits.length){msg.textContent="Not found. Try a five-digit ZIP code, or a town and state such as Bangor, ME.";return;}
   const lat=hits.reduce((s,p)=>s+ +p[1],0)/hits.length, lon=hits.reduce((s,p)=>s+ +p[2],0)/hits.length, xy=albers(lon,lat), i=nearestHex(xy[0],xy[1]);
   if(i<0){msg.textContent=label+" is outside the mapped area.";return;}
-  msg.textContent="Showing the hexagon around "+label+"."; show(i); if(D.state[hits[0][4]]){sel.value=hits[0][4]; state(hits[0][4]);}
+  msg.textContent="Showing the hexagon around "+label+"."; at=xy; show(i); if(D.state[hits[0][4]]){sel.value=hits[0][4]; state(hits[0][4]);}
   $("info").scrollIntoView({block:"nearest",behavior:"smooth"}); });
 // state lookup
 const sel=$("stsel"); Object.keys(D.state).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).forEach(a=>{const o=document.createElement("option"); o.value=a; o.textContent=NAMES[a]; sel.appendChild(o);});

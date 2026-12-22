@@ -25,6 +25,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg)}body{padding:1.5rem 16px
 .fc .pick{display:flex;gap:var(--gap-sm);align-items:center;flex-wrap:wrap;margin-bottom:var(--gap-sm)}
 .fc button.t{font:inherit;font-weight:600;padding:.4rem .75rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}
 .fc button.t[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.fc input[type=text]{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--fg);width:13rem;max-width:100%}
 .fc select{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--fg)}
 .fc svg{display:block;width:100%;height:auto}.fc .hx{stroke:none;cursor:pointer}.fc .st{fill:none;stroke:#6f6f6f;stroke-width:1.2}.fc .bd{stroke:var(--fg);stroke-width:10;stroke-linecap:round}
 .fc .sig{fill:none;stroke:#000;stroke-width:6;pointer-events:none}@media (prefers-color-scheme: dark){.fc .sig{stroke:#fff}}
@@ -52,9 +53,10 @@ html,body{margin:0;background:var(--bg);color:var(--fg)}body{padding:1.5rem 16px
 <p class="note">Net change in forest area from trades with development and farming. * Too small to tell apart from no change.</p>
 
 <section class="card" aria-labelledby="map-h"><h2 id="map-h">The map</h2>
-<p class="note">Brown areas lost more forest than they got back. Blue-green areas got back more. Each hexagon is 100 km (62 miles) across. Tap or hover over one for its numbers.</p>
+<p class="note">Brown areas lost more forest than they got back. Blue-green areas got back more. Each hexagon is 100 km (62 miles) across. Tap or hover over one for its numbers, or type a ZIP code or town to find yours.</p>
 <div class="pick" role="group" aria-label="What to count"><span class="note" style="margin:0">Count:</span>
 <button class="t" data-m="use" aria-pressed="true">Development and farming</button><button class="t" data-m="dev" aria-pressed="false">Development only</button><button class="t" data-m="ag" aria-pressed="false">Farming only</button><button class="t" data-m="all" aria-pressed="false">All changes</button></div>
+<form class="pick" id="find" autocomplete="off"><label for="q" class="note" style="margin:0">Find a place:</label><input id="q" type="text" inputmode="text" placeholder="ZIP code or town, state" aria-describedby="findmsg"><button class="t" type="submit">Find</button><span class="note" id="findmsg" style="margin:0" aria-live="polite"></span></form>
 <svg id="map" role="img" aria-label="Hexagon map of net forest change"></svg>
 <div class="legend"><span>Net loss</span><span class="ramp"></span><span>Net gain</span><span>(0.4% of land a year or more at each end)</span>
 <span><span class="sw" style="background:var(--gray)"></span>Too few plots or under 5% forest</span><span><span class="sw" style="border:2px solid var(--fg);box-sizing:border-box"></span>Change unlikely to be chance alone</span></div>
@@ -92,7 +94,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg)}body{padding:1.5rem 16px
 <p class="note"><b>Funding.</b> This work was supported by the USDA National Institute of Food and Agriculture (PERSEUS, award 2023-68012-38992) and the National Science Foundation (Maine-FOREST, award OIA-2416915). Anthropic&rsquo;s AI for Science program supported the AI assistance used in the work.</p>
 </section>
 
-<p class="foot">By Aaron Weiskittel, Adam Daigneault, and Christopher Woodall. Related: <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-left-crowding-the-woods-might-295233" target="_blank" rel="noopener">our article on crowded forests in The Conversation</a>, the <a href="https://holoros.github.io/crowded-forests-dashboard/" target="_blank" rel="noopener">crowded forests dashboard</a>, and the <a href="https://maineforestdashboard.com" target="_blank" rel="noopener">Maine Forest Dashboard</a>. Updated December 11, 2026.</p>
+<p class="foot">By Aaron Weiskittel, Adam Daigneault, and Christopher Woodall. Related: <a href="https://theconversation.com/cutting-down-a-christmas-tree-wont-hurt-the-forest-but-too-many-trees-crowding-the-woods-might-295233" target="_blank" rel="noopener">our article on crowded forests in The Conversation</a>, the <a href="https://holoros.github.io/crowded-forests-dashboard/" target="_blank" rel="noopener">crowded forests dashboard</a>, and the <a href="https://maineforestdashboard.com" target="_blank" rel="noopener">Maine Forest Dashboard</a>. Place names and ZIP code locations come from the open-source <a href="https://www.npmjs.com/package/zipcodes" target="_blank" rel="noopener">zipcodes</a> list. Updated December 21, 2026.</p>
 </div>
 <script>
 const D=/*DATA*/;
@@ -151,8 +153,32 @@ function show(i){ picked=i; const h=H[i], k=IDX[M]; selP.setAttribute("points",h
   $("info").innerHTML="<b>This hexagon, "+LAB[M]+":</b> "+phrase(ac,se)+". That is "+(h[k]>0?"+":h[k]<0?"−":"")+Math.abs(h[k]).toFixed(2)+"% of its land a year. Based on "+h[2].toLocaleString("en-US")+" plots. About "+Math.round(h[3])+"% of the land is forest."; }
 gH.addEventListener("mouseover",e=>{if(e.target.dataset.i!==undefined) show(+e.target.dataset.i);});
 gH.addEventListener("click",e=>{if(e.target.dataset.i!==undefined) show(+e.target.dataset.i);});
-document.querySelectorAll("button.t").forEach(b=>b.addEventListener("click",()=>{M=b.dataset.m; document.querySelectorAll("button.t").forEach(o=>o.setAttribute("aria-pressed",o===b)); draw();}));
+document.querySelectorAll("button.t[data-m]").forEach(b=>b.addEventListener("click",()=>{M=b.dataset.m; document.querySelectorAll("button.t[data-m]").forEach(o=>o.setAttribute("aria-pressed",o===b)); draw();}));
 draw();
+// place search: ZIP code or town, looked up in a file loaded only when used. Nothing typed here leaves the browser.
+// Albers equal-area conic on the GRS80 ellipsoid, same parameters as the map (EPSG:5070)
+function albers(lon,lat){const a=6378137,f=1/298.257222101,e=Math.sqrt(2*f-f*f),r=Math.PI/180;
+  const q=p=>(1-e*e)*(Math.sin(p)/(1-e*e*Math.sin(p)**2)-Math.log((1-e*Math.sin(p))/(1+e*Math.sin(p)))/(2*e)), m=p=>Math.cos(p)/Math.sqrt(1-e*e*Math.sin(p)**2);
+  const p1=29.5*r,p2=45.5*r,p0=23*r,l0=-96*r,n=(m(p1)**2-m(p2)**2)/(q(p2)-q(p1)),C=m(p1)**2+n*q(p1);
+  const rho=a*Math.sqrt(C-n*q(lat*r))/n,rho0=a*Math.sqrt(C-n*q(p0))/n,th=n*(lon*r-l0); return [rho*Math.sin(th)/1000,(rho0-rho*Math.cos(th))/1000];}
+let PLACES=null;
+async function places(){ if(PLACES) return PLACES; const tx=await (await fetch("places.txt")).text(); PLACES=tx.split("\n").map(l=>l.split("|")); return PLACES; }
+function nearestHex(x,y){let b=-1,bd=1e18; H.forEach((h,i)=>{const d=(h[0]-x)**2+(h[1]-y)**2; if(d<bd){bd=d;b=i;}}); return Math.sqrt(bd)<=S?b:-1;}
+$("find").addEventListener("submit",async ev=>{ev.preventDefault(); const msg=$("findmsg"), v=$("q").value.trim(); if(!v){msg.textContent="";return;}
+  let P; try{P=await places();}catch(e){msg.textContent="The place list could not be loaded.";return;}
+  let hits, label;
+  if(/^\d{5}$/.test(v)){ hits=P.filter(p=>p[0]===v); label=hits.length?hits[0][3]+", "+hits[0][4]+" "+v:""; }
+  else { const parts=v.split(",").map(s=>s.trim().toLowerCase()); const city=parts[0], st=(parts[1]||"").toUpperCase();
+    const full=Object.keys(NAMES).find(k=>NAMES[k].toLowerCase()===(parts[1]||"")); const want=full||st;
+    hits=P.filter(p=>p[3].toLowerCase()===city&&(!want||p[4]===want));
+    const sts=[...new Set(hits.map(p=>p[4]))];
+    if(sts.length>1){msg.textContent="More than one "+hits[0][3]+": add a state ("+sts.slice(0,8).join(", ")+(sts.length>8?", ...":"")+").";return;}
+    label=hits.length?hits[0][3]+", "+hits[0][4]:""; }
+  if(!hits.length){msg.textContent="Not found. Try a five-digit ZIP code, or a town and state such as Bangor, ME.";return;}
+  const lat=hits.reduce((s,p)=>s+ +p[1],0)/hits.length, lon=hits.reduce((s,p)=>s+ +p[2],0)/hits.length, xy=albers(lon,lat), i=nearestHex(xy[0],xy[1]);
+  if(i<0){msg.textContent=label+" is outside the mapped area.";return;}
+  msg.textContent="Showing the hexagon around "+label+"."; show(i); if(D.state[hits[0][4]]){sel.value=hits[0][4]; state(hits[0][4]);}
+  $("info").scrollIntoView({block:"nearest",behavior:"smooth"}); });
 // state lookup
 const sel=$("stsel"); Object.keys(D.state).sort((a,b)=>NAMES[a].localeCompare(NAMES[b])).forEach(a=>{const o=document.createElement("option"); o.value=a; o.textContent=NAMES[a]; sel.appendChild(o);});
 const CATS=[["Farming",["ag"]],["Development",["dev"]],["Rangeland",["range"]],["Water",["water"]],["Other or not recorded",["other","nocode"]]];

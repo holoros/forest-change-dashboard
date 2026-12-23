@@ -26,3 +26,5 @@ Only summaries by hexagon, state, and region are here. No plot records and no pl
 The hexagon values for development and farming equal those behind the article map (maximum difference under 1e-15). State gains and losses agree with the earlier state table in holoros/forest-netchange to within 0.14%. Region totals equal the figures in the article.
 
 Analysis code: https://github.com/holoros/forest-netchange
+
+Archived tables and code: https://doi.org/10.5281/zenodo.25522573 (Zenodo; this DOI points to the latest version).
